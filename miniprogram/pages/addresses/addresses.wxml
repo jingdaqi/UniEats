@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="between page-head">
+    <view class="title">{{t.addresses}}</view>
+    <button class="tiny language" bindtap="switchLanguage">{{t.switchLanguage}}</button>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="panel" wx:if="{{edit}}">
+    <view class="heading">{{edit.id?t.editAddress:t.addAddress}}</view>
+    <view class="field">{{t.recipient}}</view>
+    <input value="{{edit.name}}" data-key="name" bindinput="field" />
+    <view class="field">{{t.phone}}</view>
+    <input value="{{edit.phone}}" data-key="phone" bindinput="field" />
+    <view class="field">{{t.detail}}</view>
+    <input value="{{edit.detail}}" data-key="detail" bindinput="field" />
+    <view class="field">{{t.latitude}}</view>
+    <input
+      placeholder="31.2300"
+      value="{{edit.latitude}}"
+      data-key="latitude"
+      bindinput="field"
+    />
+    <view class="field">{{t.longitude}}</view>
+    <input
+      placeholder="121.4700"
+      value="{{edit.longitude}}"
+      data-key="longitude"
+      bindinput="field"
+    />
+    <view class="row space">
+      <switch
+        checked="{{edit.isDefault}}"
+        data-key="isDefault"
+        bindchange="field"
+      />
+      {{t.makeDefault}}
+    </view>
+    <view class="actions">
+      <button class="primary" disabled="{{loading}}" bindtap="save">
+        {{t.save}}
+      </button>
+      <button bindtap="close">{{t.close}}</button>
+    </view>
+  </view>
+  <button wx:else class="primary wide" bindtap="open">＋ {{t.addAddress}}</button>
+  <view class="panel space" wx:for="{{rows}}" wx:key="id">
+    <view class="between">
+      <text class="heading">{{item.name}}</text>
+      <text class="tag" wx:if="{{item.isDefault}}">{{t.defaultAddress}}</text>
+    </view>
+    <view class="sub space">{{item.phone}}</view>
+    <view>{{item.detail}}</view>
+    <view class="actions space">
+      <button data-index="{{index}}" bindtap="open">{{t.edit}}</button>
+      <button class="neutral" data-id="{{item.id}}" bindtap="remove">
+        {{t.remove}}
+      </button>
+    </view>
+  </view>
+  <button class="neutral wide" bindtap="exit">{{t.signOut}}</button>
+</view>

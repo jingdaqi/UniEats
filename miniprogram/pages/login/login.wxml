@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="between page-head">
+    <view class="title">{{t.login}}</view>
+    <button class="tiny language" bindtap="switchLanguage">{{t.switchLanguage}}</button>
+  </view>
+  <view class="panel">
+    <view class="heading">{{t.studentLogin}}</view>
+    <view class="sub space">
+      {{t.signInHelp}}
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <block wx:if="{{account}}">
+      <view class="field">{{t.username}}</view>
+      <input data-key="username" value="{{username}}" bindinput="field" />
+      <view class="field">{{t.password}}</view>
+      <input
+        password
+        data-key="password"
+        value="{{password}}"
+        bindinput="field"
+      />
+      <view class="sub space" wx:if="{{!demo}}">
+        {{t.linkHelp}}
+      </view>
+      <button class="primary wide" loading="{{loading}}" bindtap="accountLogin">
+        {{demo?t.accountLogin:t.link}}
+      </button>
+    </block>
+    <button wx:else class="primary wide" loading="{{loading}}" bindtap="login">
+      {{t.wechat}}
+    </button>
+    <button class="wide" bindtap="toggle">
+      {{account?t.useWechat:t.useAccount}}
+    </button>
+    <button class="wide" wx:if="{{demo}}" disabled="{{loading}}" bindtap="demo">
+      {{t.demoLogin}}
+    </button>
+  </view>
+</view>

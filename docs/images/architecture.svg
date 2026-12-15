@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title description">
+  <title id="title">UniEats service architecture</title>
+  <desc id="description">React and WeChat clients connect through Spring Cloud Gateway. Orders calls Menu, Users and Notifications over HTTP. Each service owns a database. Menu and Notifications also use Redis.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8Z" fill="#346951"/>
+    </marker>
+    <marker id="internal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 9 4.5 0 9Z" fill="#94532b"/>
+    </marker>
+    <g id="database" fill="none" stroke="#396b54" stroke-width="1.8">
+      <ellipse cx="0" cy="-7" rx="10" ry="3.6"/>
+      <path d="M-10-7V7a10 3.6 0 0 0 20 0V-7M-10 0a10 3.6 0 0 0 20 0"/>
+    </g>
+    <g id="service">
+      <rect x="-123" width="246" height="166" rx="16" fill="#fff" stroke="#bdcfc2" stroke-width="1.6"/>
+      <rect x="-107" y="106" width="214" height="44" rx="9" fill="#edf3ea"/>
+      <use href="#database" x="-80" y="128"/>
+    </g>
+    <style>
+      text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill:#183b30; font-size:20px}
+      .name {font-weight:700; font-size:25px}
+      .detail {fill:#486254; font-size:19px}
+      .store {font-weight:600; font-size:18px}
+      .route {fill:none; stroke:#346951; stroke-width:2.5; stroke-linejoin:round; marker-end:url(#arrow)}
+      .call {fill:none; stroke:#94532b; stroke-width:2.4; stroke-linejoin:round; marker-end:url(#internal)}
+      .port {font-family:ui-monospace, Menlo, monospace; font-size:17px}
+    </style>
+  </defs>
+
+  <rect width="1120" height="650" rx="22" fill="#f7f8f2"/>
+  <g stroke="#bdcfc2" stroke-width="1.6" fill="#fff">
+    <rect x="32" y="28" width="515" height="88" rx="16"/>
+    <rect x="573" y="28" width="515" height="88" rx="16"/>
+  </g>
+  <g fill="none" stroke="#2b5d46" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <rect x="62" y="53" width="48" height="32" rx="4"/>
+    <path d="M86 85V94M74 94H98"/>
+    <rect x="609" y="48" width="29" height="48" rx="5"/>
+    <path d="M621 89H626"/>
+  </g>
+  <text class="name" x="134" y="67">React web app</text>
+  <text class="detail" x="134" y="94">Student ordering and merchant tools</text>
+  <text class="name" x="668" y="67">WeChat Mini Program</text>
+  <text class="detail" x="668" y="94">Student ordering and WeChat Pay</text>
+  <path class="route" d="M290 116V151"/>
+  <path class="route" d="M830 116V151"/>
+
+  <rect x="32" y="154" width="1056" height="75" rx="15" fill="#183c30"/>
+  <text class="name" x="60" y="200" style="fill:#fff">Spring Cloud Gateway</text>
+  <text x="605" y="199" text-anchor="middle" style="fill:#eef3e7">JWT validation · HTTP and WebSocket routing</text>
+  <rect x="974" y="172" width="90" height="39" rx="9" fill="#d9e8a7"/>
+  <text class="port" text-anchor="middle" x="1019" y="198">8080</text>
+  <path class="route" d="M155 229V275"/>
+  <path class="route" d="M425 229V275"/>
+  <path class="route" d="M695 229V275"/>
+  <path class="route" d="M965 229V275"/>
+
+  <g text-anchor="middle">
+    <g transform="translate(155 278)">
+      <use href="#service"/>
+      <text class="name" y="38">Menu</text>
+      <text class="detail" y="69">Catalog and stock</text>
+      <text class="port" y="94">8102</text>
+      <text class="store" x="12" y="135">Menu DB</text>
+    </g>
+    <g transform="translate(425 278)">
+      <use href="#service"/>
+      <text class="name" y="38">Users</text>
+      <text class="detail" y="69">Accounts and addresses</text>
+      <text class="port" y="94">8101</text>
+      <text class="store" x="12" y="135">Users DB</text>
+    </g>
+    <g transform="translate(695 278)">
+      <use href="#service"/>
+      <text class="name" y="38">Orders</text>
+      <text class="detail" y="69">Checkout and reports</text>
+      <text class="port" y="94">8103</text>
+      <text class="store" x="12" y="135">Orders DB</text>
+    </g>
+    <g transform="translate(965 278)">
+      <use href="#service"/>
+      <text class="name" y="38">Notifications</text>
+      <text class="detail" y="69">Inbox and WebSocket</text>
+      <text class="port" y="94">8104</text>
+      <text class="store" x="12" y="135">Notices DB</text>
+    </g>
+  </g>
+
+  <path class="call" d="M695 444V487H208V447"/>
+  <path class="call" d="M425 487V447"/>
+  <path class="call" d="M695 487H912V447"/>
+  <circle cx="695" cy="487" r="4.5" fill="#94532b"/>
+  <text x="560" y="521" text-anchor="middle" style="fill:#884820;font-size:19px;font-weight:600">Internal HTTP calls from Orders</text>
+
+  <path class="route" d="M102 444V551"/>
+  <path class="route" d="M1018 444V551"/>
+  <rect x="32" y="554" width="1056" height="68" rx="15" fill="#e1edce" stroke="#b0c996" stroke-width="1.6"/>
+  <g text-anchor="middle">
+    <text x="234" y="596">Menu cache and stock locks</text>
+    <text class="name" x="560" y="596">Redis</text>
+    <text x="874" y="596">Socket tickets and Pub/Sub</text>
+  </g>
+  <path d="M465 570V606M655 570V606" stroke="#a1bc87" stroke-width="2"/>
+</svg>

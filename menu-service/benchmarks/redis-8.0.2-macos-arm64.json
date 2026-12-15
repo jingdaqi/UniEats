@@ -1,0 +1,19 @@
+{
+  "redis" : "8.0.2",
+  "allocator" : "libc",
+  "shops" : 20,
+  "itemsPerShop" : 64,
+  "separateKeys" : 1320,
+  "hashKeys" : 20,
+  "metric" : "sum of MEMORY USAGE SAMPLES 0, bytes",
+  "separateRecordStrings" : 527888,
+  "catalogHash" : 498096,
+  "wholeCatalogJsonString" : 411040,
+  "compactRecordStrings" : 281312,
+  "compactCatalogHash" : 251520,
+  "keyReductionPercent" : 98.48,
+  "hashReductionVsSeparateRecordStringsPercent" : 5.64,
+  "compactHashReductionVsSeparateRecordStringsPercent" : 52.35,
+  "compactHashReductionVsCatalogHashPercent" : 49.5,
+  "compactHashReductionVsCompactStringsPercent" : 10.59
+}

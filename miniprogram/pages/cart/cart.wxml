@@ -1,0 +1,110 @@
+<view class="page">
+  <view class="between page-head">
+    <view class="title">{{t.cart}}</view>
+    <button class="tiny language" bindtap="switchLanguage">{{t.switchLanguage}}</button>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{cart.length}}">
+    <view class="panel">
+      <view class="between">
+        <text class="heading">{{t.selected}}</text>
+        <button class="tiny neutral" bindtap="clear" disabled="{{loading}}">
+          {{t.clear}}
+        </button>
+      </view>
+      <view wx:for="{{cart}}" wx:key="index" class="line">
+        <view class="between">
+          <text>{{item.displayName}}</text>
+          <text>¥{{item.price}}</text>
+        </view>
+        <view class="between">
+          <text class="sub">{{item.displayFlavor}}</text>
+          <view class="actions">
+            <button
+              class="tiny"
+              data-index="{{index}}"
+              data-delta="-1"
+              bindtap="qty"
+              disabled="{{loading}}"
+            >
+              −
+            </button>
+            {{item.quantity}}
+            <button
+              class="tiny"
+              data-index="{{index}}"
+              data-delta="1"
+              bindtap="qty"
+              disabled="{{loading}}"
+            >
+              ＋
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="panel">
+      <view class="heading">{{t.delivery}}</view>
+      <view class="field">{{t.address}}</view>
+      <picker
+        wx:if="{{addresses.length}}"
+        value="{{index}}"
+        range="{{labels}}"
+        bindchange="address"
+      >
+        <view class="select">{{labels[index]}} ▾</view>
+      </picker>
+      <button wx:else bindtap="addAddress">{{t.addDeliveryAddress}}</button>
+      <view class="field">{{t.utensils}}</view>
+      <picker
+        range="{{utensilLabels}}"
+        value="{{utensils}}"
+        data-key="utensils"
+        bindchange="pref"
+      >
+        <view class="select">{{utensilLabels[utensils]}} ▾</view>
+      </picker>
+      <view class="field">{{t.schedule}}</view>
+      <view class="actions">
+        <picker
+          mode="date"
+          value="{{deliveryDay}}"
+          data-key="deliveryDay"
+          bindchange="pref"
+        >
+          <view class="select">{{deliveryDay||t.date}}</view>
+        </picker>
+        <picker
+          mode="time"
+          value="{{deliveryTime}}"
+          data-key="deliveryTime"
+          bindchange="pref"
+        >
+          <view class="select">{{deliveryTime||t.time}}</view>
+        </picker>
+        <button class="tiny" bindtap="asap">{{t.asap}}</button>
+      </view>
+      <view class="field">{{t.orderNote}}</view>
+      <input
+        maxlength="200"
+        placeholder="{{t.optional}}"
+        value="{{note}}"
+        bindinput="note"
+      />
+    </view>
+    <view class="sub space">{{t.packaging}} ¥{{pack}} · {{t.shipping}} ¥{{shipping}}</view>
+    <view class="between">
+      <text>{{t.total}}</text>
+      <text class="amount">¥{{total}}</text>
+    </view>
+    <button
+      class="primary wide"
+      loading="{{loading}}"
+      disabled="{{!addresses.length||loading}}"
+      bindtap="checkout"
+    >
+      {{t.checkout}}
+    </button>
+  </view>
+  <view wx:else class="empty">{{t.cartEmpty}}</view>
+</view>

@@ -1,0 +1,171 @@
+name: unieats
+x-java-health: &java-health
+  test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/$$PORT"]
+  interval: 5s
+  timeout: 3s
+  start_period: 30s
+  retries: 24
+
+x-app-env: &app-env
+  SERVICE_KEY: ${SERVICE_KEY:?Run scripts/configure-compose.sh}
+  JWT_SECRET: ${JWT_SECRET:?Run scripts/configure-compose.sh}
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+  USER_URL: http://user-service:8101
+  MENU_URL: http://menu-service:8102
+  ORDER_URL: http://order-service:8103
+  NOTIFICATION_URL: http://notification-service:8104
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      USERS_DB_PASSWORD: ${USERS_DB_PASSWORD:?required}
+      MENU_DB_PASSWORD: ${MENU_DB_PASSWORD:?required}
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD:?required}
+      NOTICES_DB_PASSWORD: ${NOTICES_DB_PASSWORD:?required}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-unieats.sh:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+    restart: unless-stopped
+  redis:
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  user-service:
+    healthcheck: *java-health
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args: { SERVICE: user-service }
+    environment:
+      <<: *app-env
+      PORT: "8101"
+      DB_URL: jdbc:mysql://mysql:3306/ue_users?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USER: ue_users
+      DB_PASSWORD: ${USERS_DB_PASSWORD:?required}
+      DEMO_ACCOUNTS: ${DEMO_ACCOUNTS:-false}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-}
+      WX_APP_ID: ${WX_APP_ID:-}
+      BOOTSTRAP_SECOND_OWNER_PASSWORD: ${BOOTSTRAP_SECOND_OWNER_PASSWORD:-}
+      WX_APP_SECRET: ${WX_APP_SECRET:-}
+      IMAGE_DIR: /srv/images
+    volumes: [image-data:/srv/images]
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  menu-service:
+    healthcheck: *java-health
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args: { SERVICE: menu-service }
+    environment:
+      <<: *app-env
+      PORT: "8102"
+      DB_URL: jdbc:mysql://mysql:3306/ue_menu?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USER: ue_menu
+      DB_PASSWORD: ${MENU_DB_PASSWORD:?required}
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  order-service:
+    healthcheck: *java-health
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args: { SERVICE: order-service }
+    environment:
+      <<: *app-env
+      PORT: "8103"
+      DB_URL: jdbc:mysql://mysql:3306/ue_orders?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USER: ue_orders
+      DB_PASSWORD: ${ORDERS_DB_PASSWORD:?required}
+      DEMO_PAYMENT: ${DEMO_PAYMENT:-false}
+      PACKAGING_FEE_CENTS: ${PACKAGING_FEE_CENTS:-0}
+      DELIVERY_FEE_CENTS: ${DELIVERY_FEE_CENTS:-0}
+      WX_PAY_ENABLED: ${WX_PAY_ENABLED:-false}
+      WX_APP_ID: ${WX_APP_ID:-}
+      WX_MERCHANT_ID: ${WX_MERCHANT_ID:-}
+      WX_API_V3_KEY: ${WX_API_V3_KEY:-}
+      WX_NOTIFY_URL: ${WX_NOTIFY_URL:-}
+      WX_CERT_SERIAL: ${WX_CERT_SERIAL:-}
+      WX_PUBLIC_KEY_ID: ${WX_PUBLIC_KEY_ID:-}
+      CAMPUS_LATITUDE: ${CAMPUS_LATITUDE:-31.23}
+      CAMPUS_LONGITUDE: ${CAMPUS_LONGITUDE:-121.47}
+      CAMPUS_RADIUS_KM: ${CAMPUS_RADIUS_KM:-5}
+      WX_PRIVATE_KEY_PATH: /srv/secrets/apiclient_key.pem
+      WX_PUBLIC_KEY_PATH: /srv/secrets/wechatpay_public.pem
+    volumes:
+      - ./secrets:/srv/secrets:ro
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  notification-service:
+    healthcheck: *java-health
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args: { SERVICE: notification-service }
+    environment:
+      <<: *app-env
+      PORT: "8104"
+      DB_URL: jdbc:mysql://mysql:3306/ue_notices?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      DB_USER: ue_notices
+      DB_PASSWORD: ${NOTICES_DB_PASSWORD:?required}
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+  gateway:
+    healthcheck: *java-health
+    build:
+      context: .
+      dockerfile: deploy/service.Dockerfile
+      args: { SERVICE: gateway }
+    environment:
+      <<: *app-env
+      PORT: "8080"
+    depends_on:
+      user-service: { condition: service_healthy }
+      menu-service: { condition: service_healthy }
+      order-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+      args:
+        VITE_DEMO_ACCOUNTS: ${DEMO_ACCOUNTS:-false}
+        VITE_DEMO_PAYMENT: ${DEMO_PAYMENT:-false}
+    ports: ["${PUBLIC_BIND:-127.0.0.1}:${HTTP_PORT:-8088}:80"]
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  mysql-data:
+  redis-data:
+  image-data:

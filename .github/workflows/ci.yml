@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Java tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Verify all Maven modules with Redis
+        env:
+          TEST_MENU_REDIS: 'true'
+          TEST_MENU_REDIS_PORT: '6379'
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+  clients:
+    name: React build and Mini Program checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Check Mini Program JavaScript and JSON
+        run: |
+          find miniprogram -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          find miniprogram -type f -name '*.json' -print0 | xargs -0 -n1 node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))'
+
+  integration:
+    name: Docker Compose end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DEMO_ACCOUNTS: 'true'
+      DEMO_PAYMENT: 'true'
+      PUBLIC_BIND: 127.0.0.1
+      HTTP_PORT: '8088'
+      COMPOSE_PROJECT_NAME: unieats_ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Validate the Compose configuration
+        run: |
+          ./scripts/configure-compose.sh
+          docker compose config --quiet
+      - name: Build and start the eight containers
+        run: docker compose up --build --wait --wait-timeout 300
+      - name: Test checkout, stock, notifications and export through Nginx
+        run: |
+          curl -fsS http://127.0.0.1:8088/health
+          node scripts/smoke.mjs http://127.0.0.1:8088
+      - name: Check container status on failure
+        if: failure()
+        run: docker compose ps -a
+      - name: Remove the disposable stack
+        if: always()
+        run: if test -f .env; then docker compose down --volumes --remove-orphans; fi

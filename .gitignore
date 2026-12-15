@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.local/
+data/
+.env
+*.log
+.idea/
+*.iml
+.DS_Store
+project.private.config.json
+secrets/

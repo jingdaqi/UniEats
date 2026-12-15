@@ -1,0 +1,73 @@
+<view class="page">
+  <view class="between page-head">
+    <view class="title">{{t.home}}</view>
+    <button class="tiny language" bindtap="switchLanguage">{{t.switchLanguage}}</button>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="panel" wx:if="{{shops.length}}">
+    <view class="field">{{t.chooseStall}}</view>
+    <picker
+      mode="selector"
+      range="{{shops}}"
+      range-key="displayName"
+      value="{{shopIndex}}"
+      bindchange="shop"
+    >
+      <view class="select">{{shop.displayName}} ▾</view>
+    </picker>
+    <view class="tag space">{{shop.open?t.open:t.closed}}</view>
+  </view>
+  <view class="row">
+    <text
+      wx:for="{{groups}}"
+      wx:key="id"
+      class="choice {{cat==item.id?'active':''}}"
+      data-id="{{item.id}}"
+      bindtap="category"
+    >
+      {{item.displayName}}
+    </text>
+  </view>
+  <view
+    class="dish"
+    wx:for="{{items}}"
+    wx:key="id"
+    wx:if="{{cat=='' || cat==item.categoryId}}"
+  >
+    <image
+      wx:if="{{item.image}}"
+      src="{{item.image}}"
+      mode="aspectFill"
+      class="dish-photo"
+    />
+    <view class="heading">{{item.displayName}}</view>
+    <view class="sub space">{{item.displayDescription}}</view>
+    <view wx:if="{{item.composition}}" class="sub space">
+      {{t.includes}} {{item.composition}}
+    </view>
+    <picker
+      wx:for="{{item.flavors}}"
+      wx:key="name"
+      wx:for-item="g"
+      wx:for-index="j"
+      range="{{g.displayOptions}}"
+      value="{{g.selected}}"
+      data-index="{{index}}"
+      data-group="{{j}}"
+      bindchange="choose"
+    >
+      <view class="select space">{{g.displayName}} · {{g.displayOptions[g.selected]}} ▾</view>
+    </picker>
+    <view class="between">
+      <text class="amount">¥{{item.price}}</text>
+      <button
+        disabled="{{loading||!shop.open||item.stock<1}}"
+        data-index="{{index}}"
+        bindtap="add"
+      >
+        {{!shop.open?t.closed:item.stock<1?t.soldOut:t.add}}
+      </button>
+    </view>
+  </view>
+  <view class="empty" wx:if="{{!loading&&!items.length}}">{{t.noDishes}}</view>
+</view>

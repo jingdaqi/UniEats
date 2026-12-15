@@ -1,0 +1,19 @@
+{
+  "redis" : "8.12.2",
+  "allocator" : "jemalloc-5.3.0",
+  "shops" : 20,
+  "itemsPerShop" : 64,
+  "separateKeys" : 1320,
+  "hashKeys" : 20,
+  "metric" : "sum of MEMORY USAGE SAMPLES 0, bytes",
+  "separateRecordStrings" : 493031,
+  "catalogHash" : 488046,
+  "wholeCatalogJsonString" : 410671,
+  "compactRecordStrings" : 246303,
+  "compactCatalogHash" : 241231,
+  "keyReductionPercent" : 98.48,
+  "hashReductionVsSeparateRecordStringsPercent" : 1.01,
+  "compactHashReductionVsSeparateRecordStringsPercent" : 51.07,
+  "compactHashReductionVsCatalogHashPercent" : 50.57,
+  "compactHashReductionVsCompactStringsPercent" : 2.06
+}

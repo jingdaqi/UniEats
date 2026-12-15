@@ -1,0 +1,9 @@
+**/target
+**/node_modules
+**/dist
+**/.local
+**/data
+**/.git
+.env
+.local
+secrets

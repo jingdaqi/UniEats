@@ -1,0 +1,88 @@
+<view class="page">
+  <view class="between page-head">
+    <view class="title">{{t.orders}}</view>
+    <button class="tiny language" bindtap="switchLanguage">{{t.switchLanguage}}</button>
+  </view>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view wx:if="{{detail}}" class="panel">
+    <view class="between">
+      <text class="heading">{{t.details}}</text>
+      <button class="tiny" bindtap="close">{{t.back}}</button>
+    </view>
+    <view class="code space">{{detail.id}}</view>
+    <view class="tag">{{detail.label}}</view>
+    <view class="line" wx:for="{{detail.lines}}" wx:key="index">
+      <view class="between">
+        <text>{{item.displayName}} ×{{item.quantity}}</text>
+        <text>¥{{item.amount}}</text>
+      </view>
+      <view class="sub">{{item.displayFlavor}}</view>
+    </view>
+    <view class="between space">
+      <text>{{t.total}}</text>
+      <text class="amount">¥{{detail.amount}}</text>
+    </view>
+    <view class="sub">
+      {{t.packaging}} ¥{{detail.pack}} · {{t.shipping}} ¥{{detail.shipping}}
+    </view>
+    <view class="sub">
+      {{t.utensils}} · {{detail.cutlery}} ·
+      {{detail.delivery}}
+    </view>
+    <view wx:if="{{detail.address}}" class="sub">
+      {{t.deliverTo}} {{detail.address.name}} · {{detail.address.phone}} ·
+      {{detail.address.detail}}
+    </view>
+    <view wx:if="{{detail.refundStatus==='PENDING'}}" class="sub">
+      {{t.refundPending}}
+    </view>
+    <view wx:if="{{detail.refundStatus==='SUCCEEDED'}}" class="sub">
+      {{t.refunded}}
+    </view>
+    <view wx:if="{{detail.note}}" class="sub">{{t.note}} · {{detail.note}}</view>
+    <view wx:if="{{detail.displayReason}}" class="sub">
+      {{t.reason}} · {{detail.displayReason}}
+    </view>
+    <view class="actions space">
+      <button
+        class="primary"
+        wx:for="{{detail.actions}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="action"
+        disabled="{{loading}}"
+      >
+        {{item.label}}
+      </button>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="panel" wx:for="{{rows}}" wx:key="id">
+      <view class="between">
+        <text class="heading">¥{{item.amount}}</text>
+        <text class="tag">{{item.label}}</text>
+      </view>
+      <view class="code space">{{item.id}}</view>
+      <view class="between">
+        <text class="sub">{{item.date}}</text>
+        <button class="tiny" data-id="{{item.id}}" bindtap="open">
+          {{t.view}}
+        </button>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!rows.length&&!loading}}">{{t.noOrders}}</view>
+    <view class="between">
+      <button data-delta="-1" disabled="{{page<=1||loading}}" bindtap="page">
+        {{t.previous}}
+      </button>
+      <text class="sub">{{t.pagePrefix}} {{page}} {{t.pageSuffix}}</text>
+      <button
+        data-delta="1"
+        disabled="{{page*10>=total||loading}}"
+        bindtap="page"
+      >
+        {{t.next}}
+      </button>
+    </view>
+  </block>
+</view>

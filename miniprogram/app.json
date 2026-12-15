@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/cart/cart",
+    "pages/orders/orders",
+    "pages/addresses/addresses",
+    "pages/login/login"
+  ],
+  "window": {
+    "navigationBarTitleText": "UniEats",
+    "navigationBarBackgroundColor": "#19392d",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f6f1"
+  },
+  "tabBar": {
+    "color": "#627065",
+    "selectedColor": "#234b36",
+    "backgroundColor": "#fffefa",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "点餐" },
+      { "pagePath": "pages/cart/cart", "text": "购物车" },
+      { "pagePath": "pages/orders/orders", "text": "订单" },
+      { "pagePath": "pages/addresses/addresses", "text": "地址" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
